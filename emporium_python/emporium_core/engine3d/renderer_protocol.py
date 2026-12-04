@@ -1,0 +1,19 @@
+"""Протокол бэкенда отрисовки."""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+from .camera import Camera
+from .scene import Scene
+
+
+class RendererBackend(Protocol):
+    """Протокол бэкенда отрисовки."""
+
+    def initialize(self, width: int, height: int) -> None: ...
+    def begin_frame(self) -> None: ...
+    def end_frame(self) -> None: ...
+    def render_scene(self, scene: Scene, camera: Camera) -> None: ...
+    def resize(self, width: int, height: int) -> None: ...
+    def shutdown(self) -> None: ...

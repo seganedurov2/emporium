@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Пул кадров — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <h2 class="font-display text-2xl font-bold text-amber-900">Пул доступных кадров</h2>
+        <form action="/character-pool/generate" method="post" class="flex items-center gap-4">
+            <select name="region_id" class="border border-gold/30 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-gold focus:border-transparent">
+                <option value="">Случайный регион</option>
+                {% for region in regions %}
+                <option value="{{ region.id }}">{{ region.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-gold px-4 py-2 rounded-lg text-sm font-medium">+ Сгенерировать кадр</button>
+        </form>
+    </div>
+
+    {% if state.characters %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {% for char in state.characters %}
+        <div class="card-parchment rounded-xl p-4 border border-gold/20 hover:border-gold/50 transition-all">
+            <div class="aspect-square bg-amber-100 rounded-lg mb-3 flex items-center justify-center text-4xl">
+                {% if char.gender == 'women' %}👩
+                {% elif char.gender == 'men' %}👨
+                {% else %}👤{% endif %}
+            </div>
+            <h4 class="font-display font-bold text-amber-900 mb-1">{{ char.name }}</h4>
+            <div class="space-y-1 text-sm text-gray-700">
+                <p><span class="font-medium">Возраст:</span> {{ char.age }}</p>
+                <p><span class="font-medium">Пол:</span> {{ char.gender }}</p>
+                <p><span class="font-medium">Регион:</span> {{ char.region_name }}</p>
+                <p><span class="font-medium">Роль:</span> {{ char.role }}</p>
+                <p class="text-gold font-medium"><span class="font-medium">Навык:</span> {{ char.skill }} | <span class="font-medium">Цена:</span> {{ "{:,.0f}".format(char.price) }} ₽</p>
+                <p><span class="font-medium">Лояльность:</span> {{ char.loyalty }}%</p>
+            </div>
+            <div class="mt-3 pt-3 border-t border-gold/20 flex gap-2">
+                <a href="/venues/pleasure_house" class="flex-1 text-center text-xs bg-amber-100 border border-gold/30 text-amber-900 py-1 rounded hover:bg-amber-200">В дом удовольствий</a>
+                <a href="/venues/strip_club" class="flex-1 text-center text-xs bg-pink-100 border border-pink-300 text-pink-900 py-1 rounded hover:bg-pink-200">В стрип-клуб</a>
+                <a href="/venues/beauty_salon" class="flex-1 text-center text-xs bg-purple-100 border border-purple-300 text-purple-900 py-1 rounded hover:bg-purple-200">В салон</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card-parchment rounded-xl p-12 text-center">
+        <div class="text-6xl mb-4">👥</div>
+        <h3 class="font-display text-xl font-bold text-amber-900 mb-2">Пул кадров пуст</h3>
+        <p class="text-gray-600 mb-6">Сгенерируйте первых кандидатов для вашего синдиката</p>
+        <form action="/character-pool/generate" method="post">
+            <button type="submit" class="btn-gold px-8 py-3 rounded-xl font-bold text-lg">Сгенерировать кадр</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

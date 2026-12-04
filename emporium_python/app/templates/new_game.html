@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Новая кампания — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card-parchment rounded-2xl p-8 border-2 border-gold">
+        <div class="text-center mb-8">
+            <h1 class="font-display text-3xl font-bold text-amber-900 mb-2">Новая кампания</h1>
+            <p class="text-gray-600">Создайте свой синдикат и начните путь к доминированию</p>
+        </div>
+
+        <form action="/new-game" method="post" class="space-y-6" x-data="{ difficulty: 'medium', funds: { easy: 75000, medium: 150000, hard: 350000 } }">
+            <div>
+                <label for="campaign_name" class="block text-sm font-medium text-gray-700 mb-2">Название кампании</label>
+                <input type="text" id="campaign_name" name="campaign_name" 
+                    value="Кампания {{ now.strftime('%d.%m.%Y') if now else '' }}" 
+                    class="w-full border border-gold/30 rounded-lg px-4 py-3 bg-white focus:ring-2 focus:ring-gold focus:border-transparent text-lg"
+                    required maxlength="50">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Сложность</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="cursor-pointer rounded-xl border-2 p-4 transition-all"
+                        :class="difficulty === 'easy' ? 'border-green-500 bg-green-50' : 'border-gold/30 bg-white'">
+                        <input type="radio" name="difficulty" value="easy" x-model="difficulty" class="sr-only">
+                        <p class="font-display font-bold text-green-700">Лёгкий</p>
+                        <p class="text-xs text-gray-600 mt-1">75 000 ₽</p>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border-2 p-4 transition-all"
+                        :class="difficulty === 'medium' ? 'border-amber-500 bg-amber-50' : 'border-gold/30 bg-white'">
+                        <input type="radio" name="difficulty" value="medium" x-model="difficulty" class="sr-only">
+                        <p class="font-display font-bold text-amber-700">Средний</p>
+                        <p class="text-xs text-gray-600 mt-1">150 000 ₽</p>
+                    </label>
+                    <label class="cursor-pointer rounded-xl border-2 p-4 transition-all"
+                        :class="difficulty === 'hard' ? 'border-red-500 bg-red-50' : 'border-gold/30 bg-white'">
+                        <input type="radio" name="difficulty" value="hard" x-model="difficulty" class="sr-only">
+                        <p class="font-display font-bold text-red-700">Тяжёлый</p>
+                        <p class="text-xs text-gray-600 mt-1">350 000 ₽</p>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border border-gold/30 rounded-xl p-6">
+                <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Начальные параметры</h3>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-white rounded-lg p-3">
+                        <p class="text-gray-600">Стартовый капитал</p>
+                        <p class="font-display text-xl font-bold text-green-700" x-text="funds[difficulty].toLocaleString('ru-RU') + ' ₽'">150 000 ₽</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <p class="text-gray-600">Уровень синдиката</p>
+                        <p class="font-display text-xl font-bold text-amber-800">1</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <p class="text-gray-600">Неделя</p>
+                        <p class="font-display text-xl font-bold text-amber-800">1</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-3">
+                        <p class="text-gray-600">Слоты найма</p>
+                        <p class="font-display text-xl font-bold text-amber-800">12</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border border-gold/30 rounded-xl p-6">
+                <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Доступные заведения</h3>
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                        <span>🏠 Дом удовольствий</span>
+                        <span class="text-gold font-medium">Вместимость: 20</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                        <span>💃 Стрип-клуб</span>
+                        <span class="text-pink-600 font-medium">Вместимость: 16</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-white rounded-lg p-3">
+                        <span>💅 Салон красоты</span>
+                        <span class="text-purple-600 font-medium">Вместимость: 12</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full btn-gold py-4 rounded-xl font-bold text-lg hover:shadow-xl transition-all">
+                Создать кампанию и начать игру
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <a href="/" class="text-gold hover:underline text-sm">← Вернуться на главную</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

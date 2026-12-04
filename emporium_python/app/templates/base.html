@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Эмпориум{% endblock %}</title>
+    <script src="{{ url_for('static', filename='css/tailwind.css') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/alpine.min.js') }}"></script>
+    <style>
+        @font-face {
+            font-family: 'Inter';
+            src: local('Segoe UI'), local('Segoe UI Variable'), local('Arial');
+            font-weight: 400, 500, 600, 700;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Playfair Display';
+            src: local('Segoe UI Variable'), local('Segoe UI'), local('Georgia'), local('Times New Roman');
+            font-weight: 400, 600, 700;
+            font-display: swap;
+        }
+        .font-display { font-family: 'Playfair Display', 'Segoe UI Variable', 'Segoe UI', 'Georgia', serif; }
+        .font-body { font-family: 'Inter', 'Segoe UI Variable', 'Segoe UI', 'Arial', sans-serif; }
+        .bg-parchment { background-color: #0a0e17; }
+        .text-ink { color: #e8eaf2; }
+        .text-muted { color: #94a3b8; }
+        .text-gold { color: #fbbf24; }
+        .border-gold { border-color: #334155; }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b 0%, #b8860b 100%); color: #0a0e17; }
+        .btn-gold:hover { background: linear-gradient(135deg, #fbbf24 0%, #daa520 100%); }
+        .card-parchment { background: #0f172a; border: 1px solid #1e293b; }
+        .bg-sidebar { background: linear-gradient(180deg, #0a0e17 0%, #0f172a 100%); border-right: 1px solid #1e293b; }
+        .nav-link { display: block; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 500; color: #94a3b8; border-radius: 0.5rem; transition: all .15s; }
+        .nav-link:hover { background: #1e293b; color: #e8eaf2; }
+        .nav-link.active { background: #334155; color: #fbbf24; box-shadow: inset 3px 0 0 #f59e0b; }
+        .ticker { overflow: hidden; white-space: nowrap; background: #0a0e17; color: #e8eaf2; padding: 0.5rem 0; border-bottom: 2px solid #1e293b; }
+        .ticker-inner { display: inline-block; animation: ticker 25s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #0f172a; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        .text-gold-600 { color: #d97706; }
+        .bg-amber-50 { background: #1c1f2e; }
+        .bg-amber-50/50 { background: rgba(28, 31, 46, 0.5); }
+        .border-amber-800 { border-color: #451a03; }
+        .text-amber-100 { color: #fef3c7; }
+        .text-amber-200/80 { color: rgba(253, 224, 171, 0.8); }
+        .text-amber-300/70 { color: rgba(252, 211, 95, 0.7); }
+        .text-amber-50 { color: #fffbeb; }
+        .text-amber-900 { color: #713f12; }
+        .text-amber-800 { color: #92400e; }
+        .text-green-700 { color: #15803d; }
+        .text-red-700 { color: #b91c1c; }
+        .bg-amber-700/60 { background: rgba(180, 83, 9, 0.6); }
+        .bg-amber-800/50 { background: rgba(146, 64, 14, 0.5); }
+        .bg-amber-800/60 { background: rgba(146, 64, 14, 0.6); }
+        .text-gray-600 { color: #94a3b8; }
+        .from-amber-900 { background-color: #451a03; }
+        .via-amber-800 { background-color: #7c2d12; }
+        .to-amber-900 { background-color: #451a03; }
+        .text-gray-600 { color: #94a3b8; }
+        body { font-family: var(--font-body); background: #0a0e17; color: #e8eaf2; }
+        main { max-width: none; width: 100%; }
+        .max-w-7xl { max-width: none; width: 100%; }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #f0e6d6; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #b8860b; border-radius: 3px; }
+        .nav-link { display: block; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 500; color: #fef3c7; border-radius: 0.5rem; transition: all .15s; }
+        .nav-link:hover { background: rgba(120, 53, 15, .5); color: #fffbeb; }
+        .nav-link.active { background: rgba(217, 165, 32, .25); color: #fffbeb; box-shadow: inset 3px 0 0 #daa520; }
+        .ticker { overflow: hidden; white-space: nowrap; background: #8a2d00; color: #fef3c7; padding: 0.5rem 0; border-bottom: 2px solid #b8860b; }
+        .ticker-inner { display: inline-block; animation: ticker 25s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="font-body bg-parchment text-ink min-h-screen md:flex">
+    <div class="ticker md:hidden">
+        <div class="ticker-inner font-bold tracking-wide">
+            {% for n in notions %}{{ n }}  ·  {% endfor %}
+        </div>
+    </div>
+    <div class="ticker hidden md:block">
+        <div class="ticker-inner font-bold tracking-wide">
+            {% for n in notions %}{{ n }}  ·  {% endfor %}
+        </div>
+    </div>
+    {% if state %}
+        {% set nav_groups = [
+            ('Основное', [
+                ('/dashboard', 'Командный центр', '📊'),
+                ('/market', 'Глобальный рынок', '🛒')
+            ]),
+            ('Заведения', [
+                ('/venues/pleasure_house', 'Дом удовольствия', '🏠'),
+                ('/venues/strip_club', 'Стрип-клуб', '💃'),
+                ('/venues/beauty_salon', 'Салон красоты', '💅')
+            ]),
+            ('Персонал', [
+                ('/employees', 'Сотрудники', '👥'),
+                ('/character-pool', 'Кадры', '🎓'),
+                ('/section/school', 'Школа обучения', '🏫')
+            ]),
+            ('Экономика', [
+                ('/section/finances', 'Финансы', '💰'),
+                ('/section/regions', 'Глобальные регионы', '🌍'),
+                ('/section/buildings', 'Здания', '🏢')
+            ]),
+            ('Торговля', [
+                ('/section/slave_market', 'Рынок пленных', '📦'),
+                ('/section/supply_contracts', 'Поставки рабов', '🤝'),
+                ('/section/auction_house', 'Аукционный дом', '⚖️'),
+                ('/section/caravans', 'Торговые караваны', '🚚')
+            ]),
+            ('Сервис', [
+                ('/section/hospital', 'Больница', '🏥'),
+                ('/section/security_service', 'Служба безопасности', '🛡️')
+            ]),
+            ('Инфраструктура', [
+                ('/section/building_materials_store', 'Гипермаркет', '🏬'),
+                ('/section/warehouse', 'Склад', '📦'),
+                ('/section/boiler_room', 'Котельная (авто)', '🔥'),
+                ('/section/plastering_robot', 'Робот-штукатур', '🤖'),
+                ('/section/construction_robot', 'Робот-строитель', '🏗️')
+            ]),
+            ('Система', [
+                ('/saves', 'Сохранения', '💾')
+            ])
+        ] %}
+    {% else %}
+        {% set nav_groups = [
+            ('Меню', [
+                ('/new-game', 'Новая игра', '🆕'),
+                ('/load-game', 'Загрузить', '📂')
+            ])
+        ] %}
+    {% endif %}
+
+    <!-- Left sidebar (desktop) -->
+    <aside class="hidden md:flex md:flex-col w-64 shrink-0 bg-gradient-to-b from-amber-900 via-amber-800 to-amber-900 border-r-2 border-gold h-screen sticky top-0 overflow-y-auto scrollbar-thin">
+        <div class="p-5 border-b border-gold/30">
+            <a href="/" class="font-display text-2xl font-bold text-amber-100 hover:text-amber-50 transition-colors">ЭМПОРИУМ</a>
+            <p class="text-xs text-amber-200/80 mt-1">Глобальный Синдикат</p>
+        </div>
+        <nav class="p-3 space-y-4 flex-1">
+            {% for group_label, links in nav_groups %}
+            <div>
+                <p class="px-4 mb-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300/70">{{ group_label }}</p>
+                <div class="space-y-0.5">
+                    {% for href, label, icon in links %}
+                    <a href="{{ href }}" class="nav-link flex items-center gap-2 {{ 'active' if request.path == href else '' }}">
+                        <span class="text-base leading-none">{{ icon }}</span>
+                        <span>{{ label }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </nav>
+        <div class="p-4 border-t border-gold/30 text-[11px] text-amber-200/70">
+            v1.0 · Python Port
+        </div>
+    </aside>
+
+    <!-- Mobile top bar -->
+    <div class="md:hidden w-full bg-gradient-to-r from-amber-900 via-amber-800 to-amber-900 border-b-2 border-gold sticky top-0 z-20">
+        <div class="px-4 py-3 flex items-center justify-between">
+            <a href="/" class="font-display text-xl font-bold text-amber-100">ЭМПОРИУМ</a>
+        </div>
+        <nav class="flex overflow-x-auto scrollbar-thin px-2 pb-2 space-x-1">
+            {% for group_label, links in nav_groups %}
+                {% for href, label, icon in links %}
+                <a href="{{ href }}" class="whitespace-nowrap px-3 py-1.5 text-sm font-medium rounded-lg {{ 'bg-amber-700/60 text-amber-50' if request.path == href else 'text-amber-100 hover:bg-amber-800/50' }}">{{ icon }} {{ label }}</a>
+                {% endfor %}
+            {% endfor %}
+        </nav>
+    </div>
+
+    <div class="flex-1 min-w-0">
+        <main class="max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+            {% if state %}
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="font-display text-2xl font-bold text-ink">{{ state.campaign_name }}</h1>
+                    <p class="text-sm text-gray-600">Неделя {{ state.week }} | День {{ state.day }}</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="bg-amber-50 border border-gold/30 rounded-lg px-4 py-2">
+                        <span class="text-sm font-medium text-amber-900">Казна: </span>
+                        <span class="font-display text-lg font-bold text-amber-800">{{ "{:,.0f}".format(state.city_economy.funds if state.city_economy else 0) }} ₽</span>
+                    </div>
+                    <div class="bg-amber-50 border border-gold/30 rounded-lg px-4 py-2">
+                        <span class="text-sm font-medium text-amber-900">Уровень: </span>
+                        <span class="font-display text-lg font-bold text-amber-800">{{ state.city_economy.level if state.city_economy else 1 }}</span>
+                    </div>
+                    <div class="bg-amber-50 border border-gold/30 rounded-lg px-4 py-2">
+                        <span class="text-sm font-medium text-amber-900">Дельта: </span>
+                        <span class="font-display text-lg font-bold" :class="state.city_economy.treasury_delta >= 0 ? 'text-green-700' : 'text-red-700'">
+                            {{ "{:+,.0f}".format(state.city_economy.treasury_delta if state.city_economy else 0) }} ₽/нед
+                        </span>
+                    </div>
+                    <form action="/advance-week" method="post" class="inline">
+                        <button type="submit" class="btn-gold px-4 py-2 rounded-lg font-medium text-sm hover:shadow-lg transition-all">
+                            Следующая неделя →
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="border-t border-gold/20 bg-amber-50/50 py-6 mt-12">
+            <div class="max-w-7xl px-4 text-center text-sm text-gray-600">
+                <p class="font-display text-lg text-amber-800 mb-1">ЭМПОРИУМ</p>
+                <p>Глобальный Синдикат • Стратегический симулятор</p>
+            </div>
+        </footer>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

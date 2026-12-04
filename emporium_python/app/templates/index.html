@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Эмпориум — Глобальный Синдикат{% endblock %}
+
+{% block content %}
+<div class="py-16">
+    <div class="bg-gradient-to-br from-amber-100 to-amber-50 border-2 border-gold rounded-2xl p-12 max-w-3xl">
+        <h1 class="font-display text-5xl font-bold text-amber-900 mb-4">ЭМПОРИУМ</h1>
+        <p class="text-xl text-gray-700 mb-8 font-medium">Глобальный Синдикат «Эмпориум»</p>
+        <p class="text-gray-600 mb-10 max-w-2xl leading-relaxed">
+            Стратегический симулятор управления международным синдикатом. 
+            Строить сеть заведений, управлять кадрами, торговать на глобальном рынке 
+            и расширять влияние по всему миру.
+        </p>
+        <div class="flex flex-col sm:flex_row gap-4">
+            <a href="/new-game" class="btn-gold px-8 py-4 rounded-xl font-bold text-lg hover:shadow-xl transition-all">
+                Начать новую кампанию
+            </a>
+            <a href="/load-game" class="bg-amber-100 border-2 border-gold text-amber-900 px-8 py-4 rounded-xl font-bold text-lg hover:bg-amber-200 transition-all">
+                Загрузить игру
+            </a>
+        </div>
+    </div>
+
+    <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl">
+        <div class="card-parchment rounded-xl p-6 hover:border-gold/50 transition-all">
+            <div class="text-4xl mb-3">🏢</div>
+            <h3 class="font-display text-xl font-bold text-amber-900 mb-2">Заведения</h3>
+            <p class="text-gray-600">Управляйте сетью заведений: Дома удовольствия, Стрип-клубы, Салоны красоты. Нанимайте кадры, улучшайте объекты, максимизируйте прибыль.</p>
+        </div>
+        <div class="card-parchment rounded-xl p-6 hover:border-gold/50 transition-all">
+            <div class="text-4xl mb-3">🌍</div>
+            <h3 class="font-display text-xl font-bold text-amber-900 mb-2">Глобальный рынок</h3>
+            <p class="text-gray-600">Торгуйте в 17 регионах мира. Используйте арбитраж, развивайте рыночное влияние, манипулируйте спросом и рейтингом.</p>
+        </div>
+        <div class="card-parchment rounded-xl p-6 hover:border-gold/50 transition-all">
+            <div class="text-4xl mb-3">👥</div>
+            <h3 class="font-display text-xl font-bold text-amber-900 mb-2">Кадры и сотрудники</h3>
+            <p class="text-gray-600">Нанимайте специалистов 20+ профессий. Развивайте навыки, управляйте моралью, продлевайте контракты.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

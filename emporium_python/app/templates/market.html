@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Глобальный рынок — Эмпориум{% endblock %}
+
+{% block head %}<script>window.EMPORIUM_CHARS = {{ state.characters|tojson if state else '[]' }};</script>{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <h2 class="font-display text-2xl font-bold text-amber-900">Глобальный рынок</h2>
+
+    <!-- Candidate Profiles (top) -->
+    <div class="card-parchment rounded-xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display text-lg font-bold text-amber-900">Профили на рынке</h3>
+            <span class="text-sm text-gray-600">Предложений: <strong class="font-mono text-gray-800" data-count>{{ state.characters|length if state else 0 }}</strong></span>
+        </div>
+        <p class="text-sm text-gray-500" data-empty {% if state and state.characters %}hidden{% endif %}>Кандидатов пока нет. Сгенерируйте профилей во вкладке «Кадры».</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" data-cards>
+        {% if state %}
+        {% for c in state.characters[:12] %}
+            <div class="bg-white border border-gold/30 rounded-lg overflow-hidden hover:shadow-md transition-shadow flex flex-col" data-char-card>
+                <div class="aspect-[2/3] bg-amber-50 flex items-center justify-center overflow-hidden">
+                    {% if c.image %}
+                    <img src="{{ c.image }}" alt="Портрет: {{ c.name }}" loading="lazy" class="w-full h-full object-cover">
+                    {% else %}
+                    <span class="text-xs text-gray-400">Нет портрета</span>
+                    {% endif %}
+                </div>
+                <div class="p-2 space-y-1 text-xs flex-1 flex flex-col">
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="font-medium text-gray-800 truncate">{{ c.name }}</p>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">{% if c.gender == 'women' %}Ж{% elif c.gender == 'men' %}М{% elif c.gender == 'trans' %}Т{% else %}{{ c.gender }}{% endif %}</span>
+                    </div>
+                    <p class="text-[10px] text-gray-500 truncate">{{ c.region_name }}</p>
+                    <p class="text-[10px] text-gray-500 truncate">{{ c.role }}</p>
+                    <div class="grid grid-cols-2 gap-x-1 text-[10px] text-gray-600 mt-1">
+                        <span>Возр: {{ c.age }}</span>
+                        <span>Навык: {{ c.skill }}</span>
+                        <span>Лоял: {{ c.loyalty }}</span>
+                        <span>Покорн: {{ c.submission }}</span>
+                        <span>Здоров: {{ c.health_level }}</span>
+                        <span>Устал: {{ c.exhaustion_level }}</span>
+                    </div>
+                    <p class="text-sm font-mono font-bold text-amber-800 mt-auto pt-1">{{ "{:,.0f}".format(c.price).replace(",", " ") }} ₽</p>
+                    <form action="/market/buy/{{ c.id }}" method="post" class="mt-1">
+                        <button type="submit" class="btn-gold w-full px-2 py-1 rounded-lg text-[10px] font-medium hover:shadow transition-all">Купить</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+        {% endif %}
+        </div>
+        {% if state and state.characters|length > 12 %}
+        <div class="flex items-center justify-center gap-3 mt-4" data-pager>
+            <button type="button" class="px-3 py-1.5 rounded-lg border border-gold/40 text-sm hover:bg-amber-50 disabled:opacity-40" data-prev>← Назад</button>
+            <span class="text-sm text-gray-600" data-pager-label>Страница <strong>1</strong> из <strong>{{ (state.characters|length // 12) + (1 if state.characters|length % 12 else 0) }}</strong></span>
+            <button type="button" class="px-3 py-1.5 rounded-lg border border-gold/40 text-sm hover:bg-amber-50 disabled:opacity-40" data-next>Вперёд →</button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Market Overview -->
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Рыночная обстановка по регионам</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b-2 border-gold/30 text-left text-gray-600">
+                        <th class="pb-2 pr-4">Регион</th>
+                        <th class="pb-2 pr-4 text-center">Спрос</th>
+                        <th class="pb-2 pr-4 text-center">Тренд</th>
+                        <th class="pb-2 pr-4 text-center">Уровень</th>
+                        <th class="pb-2 pr-4 text-center">Уровень</th>
+                        <th class="pb-2 pr-4 text-center">Базовая цена</th>
+                        <th class="pb-2 pr-4 text-center">Итоговая цена</th>
+                        <th class="pb-2 text-center">Тип</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for region_id in state.market_demand.keys()|sort %}
+                    {% set demand = state.market_demand[region_id] %}
+                    {% set standing = state.market_standing.get(region_id, 50) %}
+                    {% set tier = 'neutral' %}
+                    {% if demand <= 0.8 %}{% set tier = 'source' %}
+                    {% elif demand >= 1.2 %}{% set tier = 'premium' %}
+                    {% endif %}
+                    {% set base_price = 10000 %}
+                    {% set final_price = base_price * demand * (1 - (standing / 100) * 0.2) %}
+                    <tr class="border-b border-gold/10 hover:bg-amber-50/50">
+                        <td class="py-3 pr-4 font-medium text-gray-800">{{ region_id.replace('_', ' ').title() }}</td>
+                        <td class="py-3 pr-4 text-center font-mono {% if demand > 1.1 %}text-green-700{% elif demand < 0.9 %}text-red-700{% else %}text-gray-700{% endif %}">{{ "%.2f"|format(demand) }}</td>
+                        <td class="py-3 pr-4 text-center">
+                            {% if demand > 1.05 %}📈
+                            {% elif demand < 0.95 %}📉
+                            {% else %}➡️{% endif %}
+                        </td>
+                        <td class="py-3 pr-4 text-center font-mono text-gray-700">{{ "%.0f"|format(standing) }}</td>
+                        <td class="py-3 pr-4 text-center">
+                            <span class="px-2 py-0.5 rounded text-xs font-medium
+                                {% if tier == 'source' %}bg-green-100 text-green-800
+                                {% elif tier == 'premium' %}bg-purple-100 text-purple-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {% if tier == 'source' %}Источник
+                                {% elif tier == 'premium' %}Сбыт
+                                {% else %}Смешанный{% endif %}
+                            </span>
+                        </td>
+                        <td class="py-3 pr-4 text-center font-mono text-gray-700">{{ "{:,.0f}".format(base_price) }} ₽</td>
+                        <td class="py-3 pr-4 text-center font-mono font-bold text-amber-800">{{ "{:,.0f}".format(final_price) }} ₽</td>
+                        <td class="py-3 pr-4 text-center">
+                            {% if tier == 'source' %}🟢 Покупка
+                            {% elif tier == 'premium' %}🟣 Продажа
+                            {% else %}⚪ Нейтрально{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Arbitrage Calculator -->
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Калькулятор арбитража</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Базовая цена товара</label>
+                <input type="number" id="basePrice" value="10000" class="w-full border border-gold/30 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-gold focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Регион покупки</label>
+                <select id="sourceRegion" class="w-full border border-gold/30 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-gold focus:border-transparent">
+                    {% for region_id in state.market_demand.keys()|sort %}
+                    <option value="{{ region_id }}">{{ region_id.replace('_', ' ').title() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Регион продажи</label>
+                <select id="targetRegion" class="w-full border border-gold/30 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-gold focus:border-transparent">
+                    {% for region_id in state.market_demand.keys()|sort %}
+                    <option value="{{ region_id }}">{{ region_id.replace('_', ' ').title() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button onclick="calculateArbitrage()" class="mt-4 btn-gold px-6 py-2 rounded-lg font-medium">Рассчитать</button>
+        <div id="arbitrageResult" class="mt-4 p-4 bg-amber-50 border border-gold/30 rounded-lg hidden">
+            <h4 class="font-medium text-amber-900 mb-2">Результат арбитража:</h4>
+            <div class="grid grid-cols-2 gap-2 text-sm">
+                <div>Цена покупки: <span id="buyPrice" class="font-mono font-bold"></span></div>
+                <div>Цена продажи: <span id="sellPrice" class="font-mono font-bold"></span></div>
+                <div>Маржа: <span id="margin" class="font-mono font-bold"></span></div>
+                <div>Маржа %: <span id="marginPct" class="font-mono font-bold"></span></div>
+                <div class="col-span-2">Статус: <span id="profitable" class="font-bold"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function calculateArbitrage() {
+    const basePrice = parseFloat(document.getElementById('basePrice').value);
+    const source = document.getElementById('sourceRegion').value;
+    const target = document.getElementById('targetRegion').value;
+    
+    fetch(`/api/market-price?base_price=${basePrice}&region_id=${source}`)
+        .then(r => r.json())
+        .then(buyData => {
+            const buyPrice = buyData.price;
+            return fetch(`/api/market-price?base_price=${basePrice}&region_id=${target}`)
+                .then(r => r.json())
+                .then(sellData => {
+                    const sellPrice = sellData.price;
+                    const margin = sellPrice - buyPrice;
+                    const marginPct = buyPrice > 0 ? (margin / buyPrice * 100).toFixed(1) : 0;
+                    const profitable = margin > 0 && marginPct >= 15;
+                    
+                    document.getElementById('buyPrice').textContent = buyPrice.toLocaleString() + ' ₽';
+                    document.getElementById('sellPrice').textContent = sellPrice.toLocaleString() + ' ₽';
+                    document.getElementById('margin').textContent = margin.toLocaleString() + ' ₽';
+                    document.getElementById('marginPct').textContent = marginPct + '%';
+                    document.getElementById('profitable').textContent = profitable ? '✅ Выгодно' : '❌ Невыгодно';
+                    document.getElementById('profitable').className = profitable ? 'text-green-700' : 'text-red-700';
+                    document.getElementById('arbitrageResult').classList.remove('hidden');
+                });
+        });
+}
+</script>
+{% endblock %}

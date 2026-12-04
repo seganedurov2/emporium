@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузка игры — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="card-parchment rounded-2xl p-8 border-2 border-gold">
+        <div class="text-center mb-8">
+            <h1 class="font-display text-3xl font-bold text-amber-900 mb-2">Загрузить кампанию</h1>
+            <p class="text-gray-600">Выберите сохранение для продолжения игры</p>
+        </div>
+
+        {% if saves %}
+        <div class="space-y-4">
+            {% for save in saves %}
+            <form action="/load-game/{{ save.slot }}" method="post" class="card-parchment rounded-xl p-4 border border-gold/20 hover:border-gold/50 transition-all">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-3 mb-1">
+                            <h3 class="font-display text-lg font-bold text-amber-900">{{ save.campaign_name }}</h3>
+                            <span class="bg-amber-100 border border-gold/30 px-2 py-0.5 rounded text-xs font-medium text-amber-800">
+                                Слот #{{ save.slot }}
+                            </span>
+                            <span class="bg-green-100 border border-green-300 px-2 py-0.5 rounded text-xs font-medium text-green-800">
+                                Неделя {{ save.week }}
+                            </span>
+                        </div>
+                        <div class="flex gap-6 text-sm text-gray-600">
+                            <span><span class="font-medium text-gray-800">Баланс:</span> {{ "{:,.0f}".format(save.funds) }} ₽</span>
+                            <span><span class="font-medium text-gray-800">Уровень:</span> {{ save.level }}</span>
+                            <span><span class="font-medium text-gray-800">Сохранено:</span> {{ save.saved_at[:16] if save.saved_at else '—' }}</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-gold px-6 py-2 rounded-lg font-medium whitespace-nowrap">Загрузить</button>
+                </div>
+            </form>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12">
+            <div class="text-6xl mb-4">📂</div>
+            <h3 class="font-display text-xl font-bold text-amber-900 mb-2">Нет доступных сохранений</h3>
+            <p class="text-gray-600 mb-6">Создайте новую кампанию</p>
+            <a href="/new-game" class="btn-gold px-8 py-3 rounded-xl font-bold text-lg">Новая кампания</a>
+        </div>
+        {% endif %}
+
+        <div class="mt-6 text-center">
+            <a href="/" class="text-gold hover:underline text-sm">← Вернуться на главную</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

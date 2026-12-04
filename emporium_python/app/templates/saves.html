@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Сохранения — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <h2 class="font-display text-2xl font-bold text-amber-900">Сохранённые кампании</h2>
+        <a href="/new-game" class="btn-gold px-4 py-2 rounded-lg text-sm font-medium">+ Новая кампания</a>
+    </div>
+
+    {% if saves %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for save in saves %}
+        <div class="card-parchment rounded-xl p-6 border border-gold/20 hover:border-gold/50 transition-all">
+            <div class="flex items-start justify-between mb-4">
+                <div>
+                    <h3 class="font-display text-lg font-bold text-amber-900">{{ save.campaign_name }}</h3>
+                    <p class="text-sm text-gray-600">Слот #{{ save.slot }}</p>
+                </div>
+                <span class="bg-amber-100 border border-gold/30 px-2 py-1 rounded text-xs font-medium text-amber-800">
+                    Неделя {{ save.week }}
+                </span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+                <div class="bg-amber-50 rounded-lg p-2">
+                    <p class="text-gray-600">Баланс</p>
+                    <p class="font-bold text-amber-800">{{ "{:,.0f}".format(save.funds) }} ₽</p>
+                </div>
+                <div class="bg-amber-50 rounded-lg p-2">
+                    <p class="text-gray-600">Уровень</p>
+                    <p class="font-bold text-amber-800">{{ save.level }}</p>
+                </div>
+                <div class="bg-amber-50 rounded-lg p-2">
+                    <p class="text-gray-600">Сохранено</p>
+                    <p class="font-bold text-amber-800">{{ save.saved_at[:16] if save.saved_at else '—' }}</p>
+                </div>
+                <div class="bg-amber-50 rounded-lg p-2">
+                    <p class="text-gray-600">Слот</p>
+                    <p class="font-bold text-amber-800">#{{ save.slot }}</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <form action="/load-game/{{ save.slot }}" method="post" class="flex-1">
+                    <button type="submit" class="w-full btn-gold py-2 rounded-lg text-sm font-medium">Загрузить</button>
+                </form>
+                <form action="/saves/delete/{{ save.slot }}" method="post" class="flex-1" onsubmit="return confirm('Удалить это сохранение?')">
+                    <button type="submit" class="w-full bg-red-50 border border-red-200 text-red-700 py-2 rounded-lg text-sm font-medium hover:bg-red-100">Удалить</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card-parchment rounded-xl p-12 text-center">
+        <div class="text-6xl mb-4">💾</div>
+        <h3 class="font-display text-xl font-bold text-amber-900 mb-2">Нет сохранений</h3>
+        <p class="text-gray-600 mb-6">Создайте новую кампанию, чтобы начать игру</p>
+        <a href="/new-game" class="btn-gold px-8 py-3 rounded-xl font-bold text-lg">Новая кампания</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+# Build-machine only: freeze the desktop app (see build_offline.ps1).
+# The target Windows 11 PC needs none of this.
+pyinstaller==6.22.3
+pillow==13.0.0
+customtkinter==6.0.0
+pydantic==2.14.4
+cryptography==50.0.2

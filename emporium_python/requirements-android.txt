@@ -1,0 +1,4 @@
+# Runtime requirements of the Android build.
+# Buildozer installs these through python-for-android (see buildozer.spec).
+# They are also enough to preview the mobile UI on a desktop: `python main.py`.
+kivy==2.3.1

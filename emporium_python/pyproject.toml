@@ -1,0 +1,21 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [
+    "emporium_core/legacy",
+    "tests_legacy",
+    "docs",
+    "build",
+    "dist",
+    "offline",
+    "unity-project",
+    "codegpt",
+]
+
+[tool.ruff.lint]
+# Pragmatic gate for M6: real errors + unused code, not style policing.
+select = ["E9", "F", "B006"]
+# BLE001 etc. stay out until a dedicated cleanup pass.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F811"]  # legacy dataclasses re-import pattern

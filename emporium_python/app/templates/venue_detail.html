@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ venue_name|title }} — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-amber-900">
+                {% if venue == 'pleasure_house' %}🏠 Дом удовольствий
+                {% elif venue == 'strip_club' %}💃 Стрип-клуб
+                {% elif venue == 'beauty_salon' %}💅 Салон красоты
+                {% else %}{{ venue|title }}{% endif %}
+            </h2>
+            <p class="text-gray-600">Вместимость: {{ venue_data.profiles|length if venue_data else 0 }} / 
+                {% if venue == 'pleasure_house' %}20
+                {% elif venue == 'strip_club' %}16
+                {% elif venue == 'beauty_salon' %}12
+                {% endif %} | Уровень: {{ venue_data.level if venue_data else 1 }}</p>
+        </div>
+        <a href="/venues" class="bg-amber-100 border border-gold/30 text-amber-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-200">
+            ← Назад
+        </a>
+    </div>
+
+    <!-- Roster -->
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Персонал</h3>
+        {% if venue_data and venue_data.profiles %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {% for profile in venue_data.profiles %}
+            <div class="bg-white border border-gold/30 rounded-lg overflow-hidden hover:shadow-md transition-shadow flex flex-col">
+                <div class="aspect-[2/3] bg-amber-50 flex items-center justify-center overflow-hidden">
+                    {% if profile.image %}
+                    <img src="{{ profile.image }}" alt="Портрет: {{ profile.name }}" loading="lazy" class="w-full h-full object-cover">
+                    {% else %}
+                    <span class="text-xs text-gray-400">Нет портрета</span>
+                    {% endif %}
+                </div>
+                <div class="p-2 space-y-1 text-xs flex-1 flex flex-col">
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="font-medium text-gray-800 truncate">{{ profile.name }}</p>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">{% if profile.gender == 'women' %}Ж{% elif profile.gender == 'men' %}М{% elif profile.gender == 'trans' %}Т{% else %}{{ profile.gender }}{% endif %}</span>
+                    </div>
+                    <p class="text-[10px] text-gray-500 truncate">{{ profile.age }} лет</p>
+                    <div class="grid grid-cols-2 gap-x-1 text-[10px] text-gray-600 mt-1">
+                        <span>Навык: {{ profile.skill }}</span>
+                        <span>Лоял: {{ profile.loyalty }}</span>
+                        <span>Здоров: {{ profile.health }}%</span>
+                        <span>Устал: {{ profile.exhaustion }}%</span>
+                    </div>
+                    <div class="mt-auto pt-2 border-t border-gold/10 flex gap-2">
+                        <button class="flex-1 text-[10px] text-gold hover:text-amber-700 font-medium py-1 border border-gold/30 rounded hover:bg-amber-50">Переместить</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">Персонал отсутствует</p>
+        {% endif %}
+    </div>
+
+    <!-- Add Character Form -->
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Улучшение заведения</h3>
+        {% set current_level = venue_data.level if venue_data else 1 %}
+        {% if current_level >= 3 %}
+        <div class="bg-amber-50 border border-gold/30 rounded-lg p-4 text-center">
+            <p class="text-amber-800 font-medium">Заведение достигло максимального уровня (3/3)</p>
+        </div>
+        {% else %}
+        {% set next_level = current_level + 1 %}
+        {% set upgrade_costs = {"pleasure_house": {2: 50000, 3: 100000}, "strip_club": {2: 40000, 3: 80000}, "beauty_salon": {2: 30000, 3: 60000}} %}
+        {% set cost = upgrade_costs[venue][next_level] %}
+        <div class="bg-amber-50 border border-gold/30 rounded-lg p-4">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-gray-700">Уровень {{ current_level }} → {{ next_level }}</span>
+                <span class="font-display font-bold text-amber-800">{{ "{:,.0f}".format(cost) }} ₽</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-3">Увеличение вместимости заведения</p>
+            <form action="/venues/{{ venue }}/upgrade" method="post" class="inline">
+                <button type="submit" class="btn-gold px-6 py-2 rounded-lg font-medium hover:shadow-lg transition-all {% if (state.city_economy.funds if state.city_economy else 0) < cost %}opacity-50 cursor-not-allowed{% endif %}" {% if (state.city_economy.funds if state.city_economy else 0) < cost %}disabled{% endif %}>
+                    Улучшить заведение
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Добавить кадр из пула</h3>
+        {% if state.characters %}
+        <form action="/venues/{{ venue }}/add-character" method="post" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Выберите кадр</label>
+                    <select name="character_id" class="w-full border border-gold/30 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-gold focus:border-transparent" required>
+                        <option value="">— Выберите кадр —</option>
+                        {% for char in state.characters %}
+                        <option value="{{ char.id }}">{{ char.name }} ({{ char.age }}, {{ char.skill }} навык, {{ char.loyalty }} лояльность, {{ char.region_name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">&nbsp;</label>
+                    <button type="submit" class="w-full btn-gold py-2 rounded-lg font-medium hover:shadow-lg transition-all">
+                        Назначить
+                    </button>
+                </div>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-gray-500">Пул кадров пуст. <a href="/character-pool" class="text-gold hover:underline">Найти кадры</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

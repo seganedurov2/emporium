@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Заведения — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <div class="flex items-center justify-between">
+        <h2 class="font-display text-2xl font-bold text-amber-900">Управление заведениями</h2>
+        <a href="/character-pool" class="btn-gold px-4 py-2 rounded-lg text-sm font-medium hover:shadow-lg transition-all">
+            + Добавить кадр
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Pleasure House -->
+        <div class="card-parchment rounded-xl p-6 border-2 border-amber-300">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-amber-900">🏠 Дом удовольствий</h3>
+                <span class="bg-amber-100 border border-gold/30 px-3 py-1 rounded-full text-sm font-medium text-amber-800">
+                    {{ state.pleasure_house.profiles|length if state.pleasure_house else 0 }} / 20
+                </span>
+            </div>
+            <div class="space-y-2 mb-4 max-h-64 overflow-y-auto scrollbar-thin">
+                {% if state.pleasure_house and state.pleasure_house.profiles %}
+                <div class="grid grid-cols-2 gap-2">
+                {% for profile in state.pleasure_house.profiles %}
+                <div class="bg-amber-50 border border-gold/20 rounded-lg overflow-hidden flex flex-col">
+                    <div class="aspect-[2/3] bg-amber-100 flex items-center justify-center overflow-hidden">
+                        {% if profile.image %}
+                        <img src="{{ profile.image }}" alt="Портрет: {{ profile.name }}" loading="lazy" class="w-full h-full object-cover">
+                        {% else %}
+                        <span class="text-xs text-gray-400">Нет портрета</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-2 space-y-1 text-xs">
+                        <p class="font-medium text-gray-800 truncate">{{ profile.name }}</p>
+                        <p class="text-[10px] text-gray-600">Возр: {{ profile.age }} | Навык: {{ profile.skill }} | Лоял: {{ profile.loyalty }}</p>
+                        <span class="text-sm text-amber-700">{{ profile.health }}% / {{ profile.exhaustion }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-8">Пусто</p>
+                {% endif %}
+            </div>
+            <a href="/venues/pleasure_house" class="block w-full text-center btn-gold py-2 rounded-lg text-sm font-medium hover:shadow-lg transition-all">
+                Управление →
+            </a>
+        </div>
+
+        <!-- Strip Club -->
+        <div class="card-parchment rounded-xl p-6 border-2 border-pink-300">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-amber-900">💃 Стрип-клуб</h3>
+                <span class="bg-pink-50 border border-pink-300 px-3 py-1 rounded-full text-sm font-medium text-pink-800">
+                    {{ state.strip_club.profiles|length if state.strip_club else 0 }} / 16
+                </span>
+            </div>
+            <div class="space-y-2 mb-4 max-h-64 overflow-y-auto scrollbar-thin">
+                {% if state.strip_club and state.strip_club.profiles %}
+                <div class="grid grid-cols-2 gap-2">
+                {% for profile in state.strip_club.profiles %}
+                <div class="bg-pink-50 border border-pink-200 rounded-lg overflow-hidden flex flex-col">
+                    <div class="aspect-[2/3] bg-pink-100 flex items-center justify-center overflow-hidden">
+                        {% if profile.image %}
+                        <img src="{{ profile.image }}" alt="Портрет: {{ profile.name }}" loading="lazy" class="w-full h-full object-cover">
+                        {% else %}
+                        <span class="text-xs text-gray-400">Нет портрета</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-2 space-y-1 text-xs">
+                        <p class="font-medium text-gray-800 truncate">{{ profile.name }}</p>
+                        <p class="text-[10px] text-gray-600">Возр: {{ profile.age }} | Навык: {{ profile.skill }} | Лоял: {{ profile.loyalty }}</p>
+                        <span class="text-sm text-pink-700">{{ profile.health }}% / {{ profile.exhaustion }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-8">Пусто</p>
+                {% endif %}
+            </div>
+            <a href="/venues/strip_club" class="block w-full text-center bg-pink-100 border border-pink-300 text-pink-800 py-2 rounded-lg text-sm font-medium hover:bg-pink-200 transition-all">
+                Управление →
+            </a>
+        </div>
+
+        <!-- Beauty Salon -->
+        <div class="card-parchment rounded-xl p-6 border-2 border-purple-300">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display text-xl font-bold text-amber-900">💅 Салон красоты</h3>
+                <span class="bg-purple-50 border border-purple-300 px-3 py-1 rounded-full text-sm font-medium text-purple-800">
+                    {{ state.beauty_salon.profiles|length if state.beauty_salon else 0 }} / 12
+                </span>
+            </div>
+            <div class="space-y-2 mb-4 max-h-64 overflow-y-auto scrollbar-thin">
+                {% if state.beauty_salon and state.beauty_salon.profiles %}
+                <div class="grid grid-cols-2 gap-2">
+                {% for profile in state.beauty_salon.profiles %}
+                <div class="bg-purple-50 border border-purple-200 rounded-lg overflow-hidden flex flex-col">
+                    <div class="aspect-[2/3] bg-purple-100 flex items-center justify-center overflow-hidden">
+                        {% if profile.image %}
+                        <img src="{{ profile.image }}" alt="Портрет: {{ profile.name }}" loading="lazy" class="w-full h-full object-cover">
+                        {% else %}
+                        <span class="text-xs text-gray-400">Нет портрета</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-2 space-y-1 text-xs">
+                        <p class="font-medium text-gray-800 truncate">{{ profile.name }}</p>
+                        <p class="text-[10px] text-gray-600">Возр: {{ profile.age }} | Навык: {{ profile.skill }} | Лоял: {{ profile.loyalty }}</p>
+                        <span class="text-sm text-purple-700">{{ profile.health }}% / {{ profile.exhaustion }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-8">Пусто</p>
+                {% endif %}
+            </div>
+            <a href="/venues/beauty_salon" class="block w-full text-center bg-purple-100 border border-purple-300 text-purple-800 py-2 rounded-lg text-sm font-medium hover:bg-purple-200 transition-all">
+                Управление →
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4">Быстрые действия</h3>
+        <div class="flex flex-wrap gap-4">
+            <a href="/character-pool" class="btn-gold px-4 py-2 rounded-lg text-sm font-medium">Найти новые кадры</a>
+            <a href="/market" class="bg-amber-100 border border-gold/30 text-amber-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-200">Глобальный рынок</a>
+            <a href="/employees" class="bg-amber-100 border border-gold/30 text-amber-900 px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-200">Управление персоналом</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

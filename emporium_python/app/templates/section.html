@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ view.title }} — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Tabs (Hypermarket) -->
+    {% if view.tabs %}
+    <div class="flex gap-2 border-b border-gold/30 mb-2">
+        {% for t in view.tabs %}
+        <a href="{{ t.url }}" class="px-4 py-2 text-sm font-medium border-b-2 {{ 'border-gold text-amber-900' if view.tab == t.id else 'border-transparent text-gray-600 hover:text-amber-800' }}">{{ t.label }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="font-display text-2xl font-bold text-amber-900">{{ view.title }}</h2>
+            <p class="text-sm text-gray-600 mt-1">{{ view.intro }}</p>
+        </div>
+    </div>
+
+    {% if view.stats %}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {% for label, value in view.stats %}
+        <div class="card-parchment rounded-xl p-4">
+            <p class="text-xs text-gray-600">{{ label }}</p>
+            <p class="font-display text-xl font-bold text-amber-800 mt-1">{{ value }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if view.cards %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for card in view.cards %}
+        <div class="card-parchment rounded-xl p-5 flex flex-col">
+            <div class="flex items-start justify-between gap-2">
+                <h3 class="font-display font-bold text-amber-900">{{ card.title }}</h3>
+                {% if card.badge %}<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">{{ card.badge }}</span>{% endif %}
+            </div>
+            {% if card.subtitle %}<p class="text-sm text-gray-600 mt-2 flex-1">{{ card.subtitle }}</p>{% endif %}
+            {% if card.note %}<p class="text-xs text-gray-500 mt-2">{{ card.note }}</p>{% endif %}
+            {% if card.value %}<p class="text-sm font-mono font-bold text-amber-800 mt-3">{{ card.value }}</p>{% endif %}
+            {% if card.action %}
+            <form method="post" action="{{ card.action.url }}" class="mt-3">
+                <button type="submit" class="btn-gold w-full px-4 py-2 rounded-lg font-medium {% if card.action.disabled %}opacity-50 cursor-not-allowed{% endif %}" {% if card.action.disabled %}disabled{% endif %}>{{ card.action.label }}</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if view.table %}
+    <div class="card-parchment rounded-xl p-6 overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b-2 border-gold/30 text-left text-gray-600">
+                    {% for h in view.table.headers %}<th class="pb-2 pr-4">{{ h }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in view.table.rows %}
+                <tr class="border-b border-gold/10 hover:bg-amber-50/50">
+                    {% for cell in row %}<td class="py-2 pr-4 text-gray-800">{{ cell }}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if view.table_two and view.table_two.rows %}
+    <div class="card-parchment rounded-xl p-6 overflow-x-auto">
+        <h3 class="font-display font-bold text-amber-900 mb-3">{{ view.table_two.title }}</h3>
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="border-b-2 border-gold/30 text-left text-gray-600">
+                    {% for h in view.table_two.headers %}<th class="pb-2 pr-4">{{ h }}</th>{% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in view.table_two.rows %}
+                <tr class="border-b border-gold/10 hover:bg-amber-50/50">
+                    {% for cell in row %}<td class="py-2 pr-4 text-gray-800">{{ cell }}</td>{% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if view.planned and not view.cards and not view.table %}
+    <div class="card-parchment rounded-xl p-10 border-2 border-gold text-center">
+        <div class="text-5xl mb-4">🚧</div>
+        <p class="text-gray-600 mb-6">{{ view.intro }}</p>
+        <a href="/dashboard" class="btn-gold inline-block px-6 py-2 rounded-lg font-medium">← В командный центр</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

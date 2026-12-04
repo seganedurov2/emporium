@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления — Эмпориум{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Weekly Report -->
+    <div class="card-parchment rounded-xl p-6 border-gold/50">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-xl font-bold text-amber-900">Еженедельный отчёт</h2>
+            <span class="bg-amber-100 border border-gold/30 px-3 py-1 rounded-full text-sm font-medium text-amber-800">
+                Неделя {{ state.week }}
+            </span>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-amber-50 border border-gold/30 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Начальный баланс</p>
+                <p class="font-display text-2xl font-bold text-amber-800">{{ "{:,.0f}".format(state.city_economy.funds - state.city_economy.treasury_delta if state.city_economy else 0) }} ₽</p>
+            </div>
+            <div class="bg-amber-50 border border-gold/30 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Недельная дельта</p>
+                <p class="font-display text-2xl font-bold {% if state.city_economy.treasury_delta >= 0 %}text-green-700{% else %}text-red-700{% endif %}">
+                    {{ "{:+,.0f}".format(state.city_economy.treasury_delta if state.city_economy else 0) }} ₽
+                </p>
+            </div>
+            <div class="bg-amber-50 border border-gold/30 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Текущий баланс</p>
+                <p class="font-display text-2xl font-bold text-amber-800">{{ "{:,.0f}".format(state.city_economy.funds if state.city_economy else 0) }} ₽</p>
+            </div>
+            <div class="bg-amber-50 border border-gold/30 rounded-lg p-4">
+                <p class="text-sm text-gray-600">Уровень синдиката</p>
+                <p class="font-display text-2xl font-bold text-amber-800">{{ state.city_economy.level if state.city_economy else 1 }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="card-parchment rounded-xl p-6">
+            <h3 class="font-display text-lg font-bold text-amber-900 mb-4 flex items-center gap-2">🏢 Заведения</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center py-2 border-b border-gold/20">
+                    <span class="text-gray-700">Дом удовольствий</span>
+                    <span class="font-medium text-amber-800">{{ state.pleasure_house.profiles|length if state.pleasure_house else 0 }} / 20</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gold/20">
+                    <span class="text-gray-700">Стрип-клуб</span>
+                    <span class="font-medium text-amber-800">{{ state.strip_club.profiles|length if state.strip_club else 0 }} / 16</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <span class="text-gray-700">Салон красоты</span>
+                    <span class="font-medium text-amber-800">{{ state.beauty_salon.profiles|length if state.beauty_salon else 0 }} / 12</span>
+                </div>
+            </div>
+            <a href="/venues" class="mt-4 block text-center text-sm text-gold hover:text-amber-700 font-medium">Управление заведениями →</a>
+        </div>
+
+        <div class="card-parchment rounded-xl p-6">
+            <h3 class="font-display text-lg font-bold text-amber-900 mb-4 flex items-center gap-2">👥 Кадры и сотрудники</h3>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center py-2 border-b border-gold/20">
+                    <span class="text-gray-700">Свободных кадров</span>
+                    <span class="font-medium text-amber-800">{{ state.characters|length if state.characters else 0 }}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gold/20">
+                    <span class="text-gray-700">Нанятых сотрудников</span>
+                    <span class="font-medium text-amber-800">{{ state.employees|length if state.employees else 0 }}</span>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-gold/20">
+                    <span class="text-gray-700">Кандиватов на найм</span>
+                    <span class="font-medium text-amber-800">{{ state.employee_candidates|length if state.employee_candidates else 0 }}</span>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <span class="text-gray-700">Слоты найма</span>
+                    <span class="font-medium text-amber-800">{{ state.hiring_slots if state.hiring_slots else 12 }}</span>
+                </div>
+            </div>
+            <a href="/employees" class="mt-4 block text-center text-sm text-gold hover:text-amber-700 font-medium">Управление кадрами →</a>
+        </div>
+
+        <div class="card-parchment rounded-xl p-6">
+            <h3 class="font-display text-lg font-bold text-amber-900 mb-4 flex items-center gap-2">🌍 Рыночное влияние</h3>
+            <div class="space-y-2 max-h-48 overflow-y-auto scrollbar-thin">
+                {% if state.market_demand %}
+                {% for region_id, demand in state.market_demand.items() %}
+                {% set standing = state.market_standing.get(region_id, 50) %}
+                <div class="flex justify-between items-center py-1 px-2 rounded hover:bg-amber-100/50">
+                    <span class="text-xs text-gray-600">{{ region_id.replace('_', ' ').title() }}</span>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="font-medium {% if demand > 1.1 %}text-green-700{% elif demand < 0.9 %}text-red-700{% else %}text-gray-700{% endif %}">{{ "%.2f"|format(demand) }}</span>
+                        <span class="text-gray-500">/</span>
+                        <span class="font-medium text-gray-700">{{ "%.0f"|format(standing) }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+            <a href="/market" class="mt-4 block text-center text-sm text-gold hover:text-amber-700 font-medium">Глобальный рынок →</a>
+        </div>
+    </div>
+
+    <!-- Events / Notifications -->
+    {% if state.events and state.events|length > 0 %}
+    <div class="card-parchment rounded-xl p-6">
+        <h3 class="font-display text-lg font-bold text-amber-900 mb-4 flex items-center gap-2">📋 Недавние события</h3>
+        <div class="space-y-2 max-h-64 overflow-y-auto scrollbar-thin">
+            {% for event in state.events|reverse|slice(0, 10) %}
+            <div class="border-l-2 border-gold pl-3 py-1 text-sm text-gray-700">{{ event.get('message', str(event)) }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

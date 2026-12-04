@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local environments
+venv/
+.venv/
+.venv_*/
+
+# Build output
+build/
+dist/
+bin/
+.buildozer/
+*.log
+
+# The web portrait set is 186 MB and is served from the React build;
+# the phone build draws initials instead, and the desktop build uses
+# assets/portraits (tracked).
+portraits/
+
+# Scratch files produced by tools and debugging
+.kombai/
+.scratch/
+err.txt
+out.txt
+run_out.txt
