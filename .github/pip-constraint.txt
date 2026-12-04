@@ -1,0 +1,5 @@
+# python-for-android upgrades pip inside its build venv. pip 26 refuses to
+# install wheels tagged for another platform (android_24_arm64_v8a) through
+# `pip install --target`, which breaks the p4a "pure Python modules" stage.
+# Keeping pip below 26 restores the behaviour p4a expects.
+pip<26

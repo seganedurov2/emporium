@@ -17,6 +17,9 @@ jobs:
     name: Build debug APK (arm64-v8a, API 35)
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+    env:
+      # p4a runs `pip install -U pip`; pip 26 rejects Android wheels.
+      PIP_CONSTRAINT: ${{ github.workspace }}/.github/pip-constraint.txt
     defaults:
       run:
         working-directory: emporium_python
@@ -55,8 +58,11 @@ jobs:
         env:
           APP_ANDROID_ACCEPT_SDK_LICENSE: '1'
         run: |
-          set -o pipefail
-          yes | buildozer -v android debug 2>&1 | tee buildozer.log
+          set +e
+          yes | buildozer -v android debug > buildozer.log 2>&1
+          status=${PIPESTATUS[1]}
+          tail -n 80 buildozer.log
+          exit $status
 
       - name: Upload APK
         if: always()
