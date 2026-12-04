@@ -1,5 +1,12 @@
-# python-for-android upgrades pip inside its build venv. pip 26 refuses to
-# install wheels tagged for another platform (android_24_arm64_v8a) through
-# `pip install --target`, which breaks the p4a "pure Python modules" stage.
-# Keeping pip below 26 restores the behaviour p4a expects.
+# Constraints for python-for-android's build venv (propagated through
+# PIP_CONSTRAINT, which every pip invocation inside Buildozer inherits).
+
+# pip 26 rejects wheels tagged for another platform (android_24_arm64_v8a)
+# during `pip install --target`, which p4a still uses. Keep pip below 26.
 pip<26
+
+# charset-normalizer 3.5.x ships Android wheels built with maturin. p4a picks
+# the `cp314-cp314-android_24_arm64_v8a` wheel during its dry-run resolution,
+# then cannot install it into the host venv. 3.4.x is pure Python and installs
+# everywhere; the app never uses it (it only arrives as a `requests` extra).
+charset-normalizer<3.5
