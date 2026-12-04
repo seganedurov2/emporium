@@ -32,6 +32,14 @@ jobs:
         with:
           python-version: '3.11'
 
+      # The runner image ships Java 11 as the default `java`; the Android Gradle
+      # plugin used by python-for-android refuses anything below 17.
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
