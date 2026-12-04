@@ -7,6 +7,7 @@ on:
     paths:
       - 'emporium_python/**'
       - '.github/workflows/android.yml'
+      - '.github/pip-constraint.txt'
 
 concurrency:
   group: android-${{ github.ref }}
